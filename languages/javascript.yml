@@ -13,6 +13,6 @@ grammar:
   id: javascript
   version: 1
 heuristic: null
-status: planned
+status: beta
 samples: []
 homepage: https://developer.mozilla.org/en-US/docs/Web/JavaScript

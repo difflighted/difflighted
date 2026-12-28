@@ -1,6 +1,12 @@
 import { join } from "node:path";
-import { csv, type BotCommand } from "../client.ts";
-import { findLanguage, loadGrammarDatabase, loadRegistry, type GrammarRecord, type LanguageEntry } from "../registry.ts";
+import type { BotCommand } from "../client.ts";
+import {
+  findLanguage,
+  loadGrammarDatabase,
+  loadRegistry,
+  type GrammarRecord,
+  type LanguageEntry,
+} from "../registry.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 
@@ -13,11 +19,23 @@ function codes(items: string[]): string {
   return items.reduce((out, item, i) => `${out}${i ? " " : ""}\`${esc(item)}\``, "");
 }
 
+function list(items: string[]): string {
+  if (!items.length) return "none";
+  return items.reduce((out, item, i) => `${out}${i ? ", " : ""}${item}`, "");
+}
+
 const STATUS_LABEL: Record<LanguageEntry["status"], string> = {
   stable: "Stable",
   beta: "Beta",
   planned: "Planned",
+  dev: "Developing",
+  unplanned: "Unplanned in the release",
+  rejected: "Rejected",
 };
+
+function registryPath(entry: LanguageEntry): string {
+  return `languages/${entry.slug}.yml`;
+}
 
 export function buildStatusReply(
   entries: LanguageEntry[],
@@ -27,36 +45,42 @@ export function buildStatusReply(
 ): string {
   const entry = findLanguage(entries, query);
   if (!entry) {
-    const known = entries.map((e) => `\`${e.slug}\``);
+    const known = entries.map((e) => e.slug);
+    const knownNote = known.length ? `\nKnown slugs: ${codes(known)}` : "";
     const formLink = repository
       ? `https://github.com/${repository}/issues/new?template=add-language.yml`
       : "../../issues/new?template=add-language.yml";
     return `\
-\`${esc(query)}\` is not in DiffLighted's registry yet.
-Registered languages: ${csv(known) || "none yet"}.
-To propose it, open an Add a language issue: ${formLink}
+Oops! \`${esc(query)}\` is not in our registry yet.${knownNote}
+> To submit a proposal, you must meet our requirements and wait 24 hours or more for us to review and process the sample files you send!
+> [Click](${formLink})
 `;
   }
 
   const record = entry.grammar ? grammars?.find((g) => g.id === entry.grammar?.id) : undefined;
-  const scopeNote = record?.scope ? `, scope \`${record.scope}\`` : "";
-  const missingNote =
-    grammars && entry.grammar && !record ? ", record missing from the grammar database" : "";
   const grammar = entry.grammar
-    ? `${entry.grammar.id} v${entry.grammar.version} from the grammar database${scopeNote}${missingNote}`
+    ? `${entry.grammar.id} v${entry.grammar.version} from the grammar database${
+        record?.scope ? `, scope \`${record.scope}\`` : ""
+      }${grammars && !record ? " (record missing from the grammar database)" : ""}`
     : "none";
+  const samples = entry.samples.length ? `${entry.samples.length} ${codes(entry.samples)}` : "0";
 
   return `\
-Status for ${entry.name} (\`${entry.slug}\`) from DiffLighted's registry.
+> Here is the data I found for you.
 
-Status: ${STATUS_LABEL[entry.status]}
-Type: ${esc(entry.type)}
-Aliases: ${codes(entry.aliases)}
-Extensions: ${codes(entry.extensions)}
-Grammar: ${grammar}
-Samples checked: ${entry.samples.length}
-Registry file: languages/${entry.slug}.yml
-${entry.homepage ? `Homepage: ${entry.homepage}\n` : ""}\
+**Status for ${entry.name} (\`${entry.slug}\`)**
+
+> Status: ${STATUS_LABEL[entry.status]}
+> Type: ${entry.type}
+> Aliases: ${list(entry.aliases)}
+> Extensions: ${codes(entry.extensions)}
+> Grammar: ${grammar}
+> Samples: ${samples}
+> Registry file: ${registryPath(entry)}${
+        repository
+          ? ` ([edit on GitHub](https://github.com/${repository}/blob/main/${registryPath(entry)}))`
+          : ""
+      }
 `;
 }
 
@@ -64,7 +88,7 @@ export default {
   name: "status",
   description: "Look a language up in the DiffLighted registry by slug, name, or alias",
   longDescription:
-    "Status reads only languages/*.yml, DiffLighted's own registry. It does not consult GitHub Linguist. The reply gives the status (stable, beta, or planned), the type, aliases and extensions, its grammar database record, the number of sample files, and the registry file to edit. If the language is not registered yet, the reply lists the registered slugs and links the Add a language form.",
+    "Status reads only languages/*.yml, DiffLighted's own registry. It does not consult GitHub Linguist. The reply gives the status (stable, beta, planned, dev, unplanned, or rejected), the type, aliases and extensions, its grammar database record, the number of sample files, and the registry file to edit. If the language is not registered yet, the reply lists the registered slugs and links the Add a language form.",
   usage: "status <language>",
   aliases: ["state", "lookup", "info", "show"],
   examples: ["status typescript", "status ts", "status rust"],

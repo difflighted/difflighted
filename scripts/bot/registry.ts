@@ -4,7 +4,7 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { load } from "js-yaml";
 
-export type LanguageStatus = "stable" | "beta" | "planned";
+export type LanguageStatus = "stable" | "beta" | "planned" | "dev" | "unplanned" | "rejected";
 
 /** A language's pointer into the grammar database (data/grammars.yml). */
 export interface LanguageGrammar {
@@ -37,7 +37,7 @@ export interface LanguageEntry {
 }
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/;
-const STATUSES: LanguageStatus[] = ["stable", "beta", "planned"];
+const STATUSES: LanguageStatus[] = ["stable", "beta", "planned", "dev", "unplanned", "rejected"];
 
 function asStringArray(v: unknown, where: string, field: string): string[] {
   if (v == null) return [];
@@ -64,7 +64,7 @@ function normalizeEntry(raw: unknown, where: string): LanguageEntry {
 
   const status = (typeof r.status === "string" ? r.status : "planned") as LanguageStatus;
   if (!STATUSES.includes(status)) {
-    throw new Error(`${where}: status ${JSON.stringify(r.status)} must be one of stable, beta, planned`);
+    throw new Error(`${where}: status ${JSON.stringify(r.status)} must be one of stable, beta, planned, dev, unplanned, rejected`);
   }
 
   let grammar: LanguageGrammar | null = null;

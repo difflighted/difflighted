@@ -10,11 +10,11 @@ export function buildHelpText(commands: Iterable<BotCommand>, botName = "difflig
 `,
     "",
   );
-  return `Commands for @${botName}. Mention the bot in an issue comment, or use the slash form.
-Run \`@${botName} help <command>\` for a long description and examples.
+  return `# Hello! I'm ${botName} :robot:
+> This bot helps Difflighted store grammatical data for programming languages, enabling our powerful language analysis system to capture the essence of that language
 
+# Commands :robot:
 ${lines}
-Status answers come from DiffLighted's registry in languages/*.yml, with grammars from the grammar database in data/grammars.yml. The scan command checks GitHub Linguist as an external reference.
 `;
 }
 
