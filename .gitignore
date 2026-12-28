@@ -1,0 +1,6 @@
+node_modules/
+BOT_COMMENT.md
+scan-result.json
+BOT_LABELS.txt
+REPLY_MODE.txt
+bot-result.json

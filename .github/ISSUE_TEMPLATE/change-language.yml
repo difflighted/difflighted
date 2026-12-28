@@ -1,0 +1,78 @@
+name: Change
+description: Change an existing language definition (rename, extensions, grammar, heuristic, status) — scanned against GitHub Linguist by bot
+title: "[Change]: "
+labels: ["change-language"]
+body:
+  - type: input
+    id: target_language
+    attributes:
+      label: Existing language name or alias
+      description: The language to change, by canonical name or any Linguist alias, e.g. TypeScript or ts.
+      placeholder: TypeScript
+    validations:
+      required: true
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Type of change
+      options:
+        - Add extension
+        - Remove extension
+        - Rename language
+        - Update grammar
+        - Update status
+        - Fix heuristic
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: new_name
+    attributes:
+      label: New name (rename only)
+      description: Required for "Rename language". Must not collide with existing Linguist names or aliases.
+      placeholder: TypeScriptNext
+  - type: input
+    id: extensions
+    attributes:
+      label: File extensions (comma-separated)
+      description: For Add/Remove extension changes. Including the dot. Shared extensions need a heuristic below.
+      placeholder: .zorblax
+  - type: input
+    id: grammar_id
+    attributes:
+      label: Grammar database ID
+      description: For "Update grammar" changes. The ID in DiffLighted's grammar database (data/grammars.yml).
+      placeholder: zorblax
+  - type: input
+    id: tm_scope
+    attributes:
+      label: TextMate scope (tm_scope)
+      description: e.g. source.zorblax. Checked against upstream grammars.yml when grammar-related.
+      placeholder: source.zorblax
+  - type: input
+    id: heuristic
+    attributes:
+      label: Heuristic regex
+      description: For "Fix heuristic" changes (and required when adding a shared extension). Regex distinguishing this language from others using the same extension.
+      placeholder: "^zorblax:"
+  - type: textarea
+    id: sample_code
+    attributes:
+      label: Representative sample code (optional unless adding an extension)
+      description: Real-world code for the new extension/heuristic — not a "Hello World" tutorial snippet.
+      placeholder: Paste code here…
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason for the change
+      description: Why is this change needed? Link evidence (usage, upstream renaming, broken highlighting...).
+      placeholder: …
+    validations:
+      required: true
+  - type: checkboxes
+    id: sample_license
+    attributes:
+      label: Sample license
+      options:
+        - label: If I included sample code, it is my own work released under MIT, or from a source with an accepted license (MIT/Apache-2.0/BSD).
+          required: false

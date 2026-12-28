@@ -1,0 +1,88 @@
+name: Add a language
+description: Propose a new language for DiffLighted (scanned against GitHub Linguist by bot)
+title: "[Add language]: "
+labels: ["add-language"]
+body:
+  - type: input
+    id: language_name
+    attributes:
+      label: Language name
+      description: Canonical name, e.g. TypeScript. Checked against Linguist languages.yml (names and aliases).
+      placeholder: Zorblax
+    validations:
+      required: true
+  - type: input
+    id: aliases
+    attributes:
+      label: Aliases (comma-separated)
+      description: Alternative names/aliases, e.g. ts, tsx. Must not collide with existing Linguist names or aliases. Lowercased name is implicit.
+      placeholder: zor, zorb
+  - type: input
+    id: extensions
+    attributes:
+      label: File extensions (comma-separated)
+      description: Including the dot. First one is primary (Linguist convention). Shared extensions need a heuristic below.
+      placeholder: .zorblax, .zorb
+    validations:
+      required: true
+  - type: dropdown
+    id: language_type
+    attributes:
+      label: Linguist type
+      description: The `type` field from Linguist languages.yml.
+      options:
+        - programming
+        - markup
+        - data
+        - prose
+    validations:
+      required: true
+  - type: input
+    id: color
+    attributes:
+      label: Color (hex, optional)
+      description: CSS hex color from Linguist, e.g. #f34b7d. Recommended for programming/markup languages.
+      placeholder: "#A774FF"
+  - type: input
+    id: tm_scope
+    attributes:
+      label: TextMate scope (tm_scope)
+      description: e.g. source.zorblax. Use `none` if there is no grammar yet (Linguist convention).
+      placeholder: source.zorblax
+  - type: input
+    id: grammar_id
+    attributes:
+      label: Grammar database ID
+      description: ID of the grammar record in DiffLighted's grammar database (data/grammars.yml). Use the slug you propose if a new record is needed.
+      placeholder: zorblax
+  - type: textarea
+    id: sample_code
+    attributes:
+      label: Representative sample code
+      description: Real-world, representative code — not a "Hello World" tutorial snippet (Linguist requirement). 2-3 samples preferred upstream.
+      placeholder: Paste code here…
+    validations:
+      required: true
+  - type: input
+    id: heuristic
+    attributes:
+      label: Heuristic regex (if your extension is shared)
+      description: Regex that distinguishes this language from others using the same extension, e.g. ^zorblax:. Required when an extension is already used by a Linguist language.
+      placeholder: "^zorblax:"
+  - type: input
+    id: usage_evidence
+    attributes:
+      label: Evidence of usage (GitHub code-search URL)
+      description: Link to a GitHub code search for the extension/filename showing in-the-wild usage. Linguist requires widespread usage (2000 files/year, or 200 for once-per-repo filenames).
+      placeholder: https://github.com/search?q=extension%3Azorblax&type=code
+    validations:
+      required: true
+  - type: checkboxes
+    id: sample_license
+    attributes:
+      label: Sample license
+      options:
+        - label: The sample is my own work released under MIT, or is from a source with an accepted license (MIT/Apache-2.0/BSD) linked above.
+          required: true
+    validations:
+      required: true

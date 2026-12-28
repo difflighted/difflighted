@@ -1,0 +1,75 @@
+name: Bot mention commands
+
+# `@difflighted <command>` (or `/difflighted <command>`) in issue comments:
+#   help | status <language> | scan | approve
+# Implemented in scripts/bot/**. `scan` reuses the Linguist-reference
+# scanner and upserts the scan comment; other commands post a reply.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: bot-mention-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  mention:
+    if: >-
+      ${{
+        !github.event.issue.pull_request &&
+        github.event.comment.user.login != 'github-actions[bot]' &&
+        (contains(github.event.comment.body, '@difflighted') ||
+         contains(github.event.comment.body, '/difflighted'))
+      }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Untrusted comment/issue text via env only (no expression interpolation).
+      - name: Handle mention command
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          COMMENT_AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: bun run scripts/bot/index.ts
+
+      - name: Reply and apply labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [ -f BOT_COMMENT.md ] || { echo "no reply produced"; exit 0; }
+
+          while IFS= read -r label; do
+            [ -n "$label" ] || continue
+            gh label create "$label" --force --color BFD4F2 >/dev/null 2>&1 || true
+            gh issue edit "$ISSUE_NUMBER" --add-label "$label" >/dev/null 2>&1 || true
+          done < BOT_LABELS.txt
+
+          mode=$(cat REPLY_MODE.txt 2>/dev/null || echo comment)
+          if [ "$mode" = "upsert-scan" ]; then
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" \
+              --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- difflighted-scan -->")))][0].id // empty')
+            if [ -n "$existing" ]; then
+              gh issue comment "$ISSUE_NUMBER" --body-file BOT_COMMENT.md --edit-last
+            else
+              gh issue comment "$ISSUE_NUMBER" --body-file BOT_COMMENT.md
+            fi
+          else
+            gh issue comment "$ISSUE_NUMBER" --body-file BOT_COMMENT.md
+          fi

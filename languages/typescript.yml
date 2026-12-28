@@ -1,0 +1,18 @@
+# DiffLighted's own registry entry. Independent of GitHub Linguist.
+# The grammar lives in DiffLighted's grammar database (data/grammars.yml),
+# referenced by id. Sample entry: replace with real entries as they land.
+slug: typescript
+name: TypeScript
+aliases: [ts]
+type: programming
+color: "#3178c6"
+extensions: [.ts, .mts, .cts]
+filenames: []
+interpreters: []
+grammar:
+  id: typescript
+  version: 1
+heuristic: null
+status: planned
+samples: []
+homepage: https://www.typescriptlang.org

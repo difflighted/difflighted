@@ -1,0 +1,13 @@
+# DiffLighted grammar database.
+# One record per grammar. Entries in languages/*.yml reference a record
+# by id (and optionally pin its version). The renderer and the bot fail
+# loudly when a language points at a record that is not here.
+grammars:
+  - id: typescript
+    name: TypeScript
+    scope: source.ts
+    version: 1
+  - id: javascript
+    name: JavaScript
+    scope: source.js
+    version: 1

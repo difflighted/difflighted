@@ -1,0 +1,18 @@
+# DiffLighted's own registry entry. Independent of GitHub Linguist.
+# The grammar lives in DiffLighted's grammar database (data/grammars.yml),
+# referenced by id. Sample entry: replace with real entries as they land.
+slug: javascript
+name: JavaScript
+aliases: [js, node]
+type: programming
+color: "#f1e05a"
+extensions: [.js, .mjs, .cjs]
+filenames: []
+interpreters: [node]
+grammar:
+  id: javascript
+  version: 1
+heuristic: null
+status: planned
+samples: []
+homepage: https://developer.mozilla.org/en-US/docs/Web/JavaScript

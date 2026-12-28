@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@github/issue-parser": "^2.0.0",
+    "js-yaml": "^5.6.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "bun-types": "^1.5.0",
+    "typescript": "^7.1.2"
+  },
+  "name": "difflighted",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "bun run scripts/render-readme.ts",
+    "check": "bun run scripts/render-readme.ts --check",
+    "typecheck": "tsc --noEmit",
+    "scan-issue": "bun run scripts/scan-language-issue.ts",
+    "bot": "bun run scripts/bot/index.ts",
+    "test": "bun test scripts/"
+  }
+}

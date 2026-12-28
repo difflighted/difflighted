@@ -1,0 +1,71 @@
+name: Update README
+
+# Regenerates README.md from the MDX templates in .github/templates/
+# whenever a template, the renderer, or dependencies change — plus daily,
+# plus manually. Runs with Bun; no build step needed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/templates/**"
+      - "languages/**"
+      - "scripts/**"
+      - "data/**"
+      - "package.json"
+      - "bun.lock"
+      - "tsconfig.json"
+      - ".github/workflows/update-readme.yml"
+      # - "examples/**"   # <-- add paths your generators read from
+      # - "languages/**"  # <-- (otherwise pushes touching only data won't regenerate)
+  schedule:
+    # Daily at 00:00 UTC. Drop this if your generated content never
+    # depends on time/external state.
+    - cron: "0 0 * * *"
+  workflow_dispatch: {}
+
+# Least-privilege token: this job only needs to push the generated file back.
+permissions:
+  contents: write
+
+# Queue instead of racing: two runs pushing at once cause non-fast-forward
+# rejections. cancel-in-progress: false = let the current run finish.
+concurrency:
+  group: update-readme
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Must stay true (the default) or the push below has no credentials.
+          persist-credentials: true
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck renderer
+        run: bun run typecheck
+
+      - name: Render README.md from MDX templates
+        run: bun run scripts/render-readme.ts
+
+      # Commit back directly. Alternatives:
+      #  - stefanzweifel/git-auto-commit-action (same thing, less YAML)
+      #  - peter-evans/create-pull-request (if `main` is protected / you
+      #    want human review — see HOW-IT-WORKS.md)
+      - name: Commit generated README
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md already up to date — nothing to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "docs: regenerate README.md from .github/templates [skip ci]"
+            git push
+          fi
